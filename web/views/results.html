@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{query}} - AstroSearch</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0a0e27;
+            color: #e0e0e0;
+            padding: 20px 40px;
+        }
+        .top-bar {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .top-bar a {
+            color: #7eb8ff;
+            text-decoration: none;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+        .search-box {
+            display: flex;
+            gap: 8px;
+            flex: 1;
+            max-width: 600px;
+        }
+        input[type="text"] {
+            flex: 1;
+            padding: 10px 14px;
+            font-size: 0.95rem;
+            border: 1px solid #334;
+            border-radius: 6px;
+            background: #151a3a;
+            color: #e0e0e0;
+            outline: none;
+        }
+        input[type="text"]:focus { border-color: #7eb8ff; }
+        button {
+            padding: 10px 20px;
+            font-size: 0.95rem;
+            background: #2a5daa;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        button:hover { background: #3a6dcc; }
+        .stats {
+            color: #889;
+            font-size: 0.85rem;
+            margin-bottom: 16px;
+        }
+        .result {
+            margin-bottom: 18px;
+        }
+        .result a {
+            color: #7eb8ff;
+            text-decoration: none;
+            font-size: 1.05rem;
+        }
+        .result a:hover { text-decoration: underline; }
+        .result .url {
+            color: #5a7a5a;
+            font-size: 0.8rem;
+            word-break: break-all;
+        }
+        .pagination {
+            margin-top: 24px;
+            display: flex;
+            gap: 8px;
+        }
+        .pagination a {
+            padding: 6px 14px;
+            border: 1px solid #334;
+            border-radius: 4px;
+            color: #7eb8ff;
+            text-decoration: none;
+        }
+        .pagination a:hover { background: #1a2040; }
+        .pagination .current {
+            padding: 6px 14px;
+            border: 1px solid #7eb8ff;
+            border-radius: 4px;
+            color: #fff;
+            background: #2a5daa;
+        }
+        .no-results {
+            color: #aa8866;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <a href="/">AstroSearch</a>
+        <form action="/search" method="get" class="search-box">
+            <input type="text" name="q" value="{{query}}" autofocus>
+            <button type="submit">Search</button>
+        </form>
+    </div>
+
+    <p class="stats">Found {{total}} results ({{time_ms}} ms)</p>
+
+    % if not results:
+    <p class="no-results">No documents match your query.</p>
+    % end
+
+    % for r in results:
+    <div class="result">
+        <a href="{{r['url']}}" target="_blank">{{r['title']}}</a>
+        <div class="url">{{r['url']}}</div>
+    </div>
+    % end
+
+    % if pages > 1:
+    <div class="pagination">
+        % if page > 1:
+        <a href="/search?q={{query}}&page={{page-1}}">&laquo; Prev</a>
+        % end
+        % for p in range(1, pages + 1):
+            % if p == page:
+            <span class="current">{{p}}</span>
+            % elif abs(p - page) <= 3 or p == 1 or p == pages:
+            <a href="/search?q={{query}}&page={{p}}">{{p}}</a>
+            % elif abs(p - page) == 4:
+            <span style="color:#556">...</span>
+            % end
+        % end
+        % if page < pages:
+        <a href="/search?q={{query}}&page={{page+1}}">Next &raquo;</a>
+        % end
+    </div>
+    % end
+</body>
+</html>
